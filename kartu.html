@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kartu Anggota</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1a23">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+body{background:radial-gradient(circle at 50% 0%,#1b3d55,#0c1a23 60%) fixed;color:#fff;min-height:100vh;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:380px;margin:0 auto;display:grid;gap:16px;justify-items:center}
+.idc{max-width:380px;box-shadow:0 24px 60px -20px #000c}
+.hint{text-align:center;opacity:.75;font-size:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.acts .btn.sec{background:#ffffff14;color:#fff;border-color:#ffffff26}
+.msg{text-align:center;display:grid;gap:8px;padding:60px 10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="w"><div class="msg">Memuat kartu…</div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(async () => {
+  const { sb, esc, svg, toast, cardHtml, drawQr, cardPng } = window.PP;
+  const w = document.getElementById('w');
+  const t = new URLSearchParams(location.search).get('t') || '';
+  const fail = m => { w.innerHTML = `<div class="msg"><b style="font-size:20px">Kartu tidak ditemukan</b><span style="opacity:.7">${esc(m)}</span></div>`; };
+  if (t.length < 24) return fail('Link kartu tidak lengkap. Minta link baru ke admin.');
+  const { data, error } = await sb.rpc('get_card', { p_token: t });
+  if (error || !data) return fail('Link ini tidak berlaku lagi. Minta link baru ke admin.');
+  document.title = 'Kartu ' + data.nama;
+  const b = { nama: data.asosiasi, tagline: data.tagline, logo_url: data.logo_url };
+  let wa = String(data.wa_admin || '').replace(/\D/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  w.innerHTML = cardHtml(data, b) + `<p class="hint">Tunjukkan QR ini ke petugas setiap masuk. Naikkan kecerahan layar supaya mudah dipindai.</p>
+    <div class="acts"><button class="btn" id="dl">${svg('download')}Simpan gambar kartu</button>${wa ? `<a class="btn sec" href="https://wa.me/${wa}" target="_blank" rel="noopener">${svg('wa')}Hubungi admin</a>` : ''}</div>
+    <p class="hint" style="font-size:12px">Simpan link ini atau tambahkan ke layar utama HP agar mudah dibuka.</p>`;
+  drawQr(w);
+  document.getElementById('dl').onclick = async () => { try { await cardPng(w.querySelector('.idc'), 'kartu-' + data.id); } catch (e) { toast('Gagal menyimpan, coba screenshot layar'); } };
+})();
+</script>
+</body>
+</html>

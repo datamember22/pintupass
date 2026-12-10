@@ -1,0 +1,16 @@
+{
+  "name": "PintuPass",
+  "short_name": "PintuPass",
+  "description": "Data anggota dan scan masuk dengan kartu QR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1a23",
+  "theme_color": "#0c1a23",
+  "lang": "id",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
