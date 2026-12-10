@@ -24,7 +24,7 @@ textarea{min-height:120px;resize:vertical}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* shell */
-.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 .side{background:var(--side);color:#dfe7ec;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px 18px;font-weight:800;font-size:18px;color:#fff}
 .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -39,7 +39,8 @@ textarea{min-height:120px;resize:vertical}
 .locsel{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding-left:12px}
 .locsel svg{width:18px;height:18px;color:var(--pri);flex:none}.locsel select{border:0;background:transparent;max-width:210px;font-weight:600;padding-left:4px}
 .mbrand{display:none;align-items:center;gap:8px;font-weight:800;font-size:17px}.mbrand .logo{width:30px;height:30px}
-.content{padding:clamp(16px,3vw,32px);display:grid;gap:20px;align-content:start;max-width:1200px;width:100%}
+.content{padding:clamp(16px,2.6vw,36px);display:grid;gap:clamp(16px,1.6vw,24px);align-content:start;max-width:1480px;width:100%;margin:0 auto}
+.main{min-width:0;display:flex;flex-direction:column;min-height:100vh}
 .bnav{display:none}
 @media(max-width:860px){
  .app{grid-template-columns:minmax(0,1fr)}.side{display:none}
@@ -98,7 +99,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.nw,td time{white-s
 .kpi b{font-size:clamp(26px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}.kpi small{font-size:12.5px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .pane{padding:18px 20px;display:grid;gap:14px;align-content:start}.pane h2{font-size:16.5px}
-.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.phead a{font-size:13.5px;color:var(--pri);font-weight:700;text-decoration:none}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.phead a:not(.btn){font-size:13.5px;color:var(--pri);font-weight:700;text-decoration:none}
 .chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:190px;padding-top:8px}
 .col{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;gap:6px;font-size:12px;color:var(--mut)}
 .col .v{font-weight:700;color:var(--ink)}.col .tr{display:flex;align-items:end;background:var(--bg);border-radius:8px;overflow:hidden}
@@ -183,3 +184,82 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.nw,td time{white-s
  .pc .n{font-size:9pt;font-weight:800;line-height:1.15}.pc .i{font-size:9pt;font-weight:800;letter-spacing:.15em;color:#9db8ff}
  .pc .q{background:#fff;border-radius:2mm;padding:1.5mm;align-self:center}.pc .q img,.pc .q canvas{width:100%!important;height:auto!important;display:block}
 }
+
+/* ===== responsive: tablet & large screens ===== */
+@media(min-width:861px) and (max-width:1180px){
+ .app{grid-template-columns:84px minmax(0,1fr)}
+ .side{padding:18px 10px;align-items:center}
+ .side .brand{padding:0 0 16px}.side .brand span,.side .who{display:none}
+ .side a{width:56px;height:52px;justify-content:center;padding:0;font-size:0;gap:0;position:relative}
+ .side a svg{width:22px;height:22px}
+ .side a::after{content:attr(data-tip);position:absolute;left:66px;top:50%;transform:translate(-6px,-50%);background:var(--side);color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:.18s;box-shadow:0 6px 18px #0006;z-index:30}
+ .side a:hover::after{opacity:1;transform:translate(0,-50%)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1600px){body{font-size:16px}.kpi b{font-size:38px}.chart{height:230px}}
+@media(max-width:600px){.content{gap:14px}.phead .row{width:100%}.phead .row .btn{flex:1}.kpi{padding:14px}.pane{padding:16px}.chart{height:160px;gap:6px}.box{padding:18px;border-radius:18px 18px 0 0;align-self:end;max-height:90vh}.ov{padding:0;place-items:end center}}
+@media(max-width:380px){.kpis{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== motion ===== */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+.view-in>*{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.kpi,.loc{animation:pop .6s var(--spring) both;animation-delay:calc(var(--i,0) * 80ms + 120ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.card{transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
+.kpi:hover,.loc:hover,.pane:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px #0c1a2366;border-color:color-mix(in srgb,var(--pri) 30%,var(--line))}
+.kpi .l i{transition:transform .35s var(--spring)}.kpi:hover .l i{transform:rotate(-8deg) scale(1.12)}
+.btn{position:relative;overflow:hidden;transition:transform .18s var(--ease),box-shadow .25s var(--ease),filter .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -12px #2456f5aa;filter:brightness(1.07)}
+.btn:active{transform:scale(.96)}
+.btn .rp{position:absolute;border-radius:50%;background:#ffffff55;transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.btn.sec .rp{background:color-mix(in srgb,var(--pri) 25%,transparent)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.col .b{transform-origin:bottom;animation:grow 1s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 250ms)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.hb .t span{transform-origin:left;animation:growx 1s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 300ms)}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.feed li,tbody tr,.tl li{animation:slidein .45s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes slidein{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+tbody tr{transition:background .2s}tbody tr:hover{background:color-mix(in srgb,var(--pri) 6%,transparent)}
+.side a{transition:background .2s,opacity .2s,transform .2s var(--ease)}.side a:hover{transform:translateX(3px)}
+.side a.on{box-shadow:inset 3px 0 0 #5b8cff}
+.side .brand .logo{animation:logoin .8s var(--spring) both}
+@keyframes logoin{from{transform:rotate(-20deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.bnav a{transition:color .2s,transform .2s var(--spring)}.bnav a.on{transform:translateY(-2px)}
+.bnav a.fab span{transition:transform .25s var(--spring),box-shadow .25s}.bnav a.fab:active span{transform:scale(.9)}
+.bnav a.fab.on span{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 8px 20px #2456f555,0 0 0 0 #2456f566}50%{box-shadow:0 8px 20px #2456f555,0 0 0 10px #2456f500}}
+.ov{animation:fade .25s ease both}.box{animation:boxin .38s var(--spring) both}
+@keyframes fade{from{opacity:0}}@keyframes boxin{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.toast{animation:toastin .45s var(--spring) both}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+.res .verdict{animation:verdict .55s var(--spring) both}
+@keyframes verdict{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.res .verdict svg{animation:tick .6s var(--spring) .15s both}
+@keyframes tick{from{transform:scale(0) rotate(-45deg)}to{transform:none}}
+.res .whob .av{animation:pop .6s var(--spring) .1s both}
+.v-bad{animation:shake .45s ease both}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.idc{animation:cardin .8s var(--spring) both}
+@keyframes cardin{from{opacity:0;transform:perspective(800px) rotateY(-25deg) translateY(20px)}to{opacity:1;transform:none}}
+.idc .qr{animation:pop .6s var(--spring) .35s both}
+.idc::before{animation:float 9s ease-in-out infinite}.idc::after{animation:float 11s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translate(14px,10px)}}
+.loading{position:relative;overflow:hidden;border-radius:14px;background:var(--surf);min-height:120px;color:transparent}
+.loading::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--line) 70%,transparent) 50%,transparent 80%);animation:shimmer 1.2s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#root>.loading{background:var(--side);border-radius:0;color:#fff}
+.auth .art{background-size:160% 160%;animation:bgmove 14s ease-in-out infinite alternate}
+@keyframes bgmove{to{background-position:100% 100%}}
+.auth .art h2,.auth .art p,.auth form>*{animation:rise .6s var(--ease) both}
+.auth form>*:nth-child(2){animation-delay:.06s}.auth form>*:nth-child(3){animation-delay:.12s}.auth form>*:nth-child(4){animation-delay:.18s}.auth form>*:nth-child(5){animation-delay:.24s}.auth form>*:nth-child(6){animation-delay:.3s}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent);outline:none}
+.seg button{transition:background .25s,color .25s}
+.chip{animation:pop .4s var(--spring) both}
+.note{animation:rise .45s var(--ease) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mbrand{min-width:0;flex:1}.mbrand span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.bar{padding:10px 14px}.locsel{flex:none}}
+@media(min-width:861px) and (max-width:1180px){th:nth-child(3),td:nth-child(3){display:none}}

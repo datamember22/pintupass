@@ -118,13 +118,13 @@
   const allowed = r => { const n = NAV.find(x => x[0] === r); if (!n) return false; return isAdmin() || n[4] === 's'; };
   function shell() {
     const b = S.brand, p = S.prof;
-    const side = NAV.filter(n => n[4] !== 'm' && allowed(n[0])).map(n => `<a href="#${n[0]}" data-r="${n[0]}">${svg(n[1])}${n[2]}</a>`).join('');
+    const side = NAV.filter(n => n[4] !== 'm' && allowed(n[0])).map(n => `<a href="#${n[0]}" data-r="${n[0]}" data-tip="${n[2]}">${svg(n[1])}${n[2]}</a>`).join('');
     const bn = isAdmin()
       ? `<a href="#dashboard" data-r="dashboard">${svg('home')}Beranda</a><a href="#member" data-r="member">${svg('users')}Member</a><a href="#scan" data-r="scan" class="fab"><span>${svg('scan')}</span>Scan</a><a href="#riwayat" data-r="riwayat">${svg('clock')}Riwayat</a><a href="#lainnya" data-r="lainnya">${svg('more')}Lainnya</a>`
       : `<a href="#scan" data-r="scan">${svg('scan')}Scan</a><a href="#scan" data-act="daftar-quick" ${S.brand.petugas_boleh_daftar ? '' : 'hidden'}>${svg('plus')}Daftar</a><a href="#akun" data-r="akun">${svg('user')}Akun</a>`;
     $('#root').innerHTML = `<div class="app"><aside class="side"><div class="brand">${logoHtml(b)}<span>${esc(b.nama || 'PintuPass')}</span></div>${side}
       <div class="who"><b>${esc(p.nama || p.email)}</b><span>${esc(roleName(p.role))}</span></div></aside>
-      <div><div class="bar"><div class="mbrand">${logoHtml(b)}<span>${esc(b.nama || 'PintuPass')}</span></div><div><h1 id="pt"></h1><div class="sub" id="ps"></div></div>
+      <div class="main"><div class="bar"><div class="mbrand">${logoHtml(b)}<span>${esc(b.nama || 'PintuPass')}</span></div><div><h1 id="pt"></h1><div class="sub" id="ps"></div></div>
       <label class="locsel" title="Lokasi pintu">${svg('pin')}<select id="tempat" aria-label="Lokasi pintu"></select></label></div>
       <main class="content" id="view"></main></div></div><nav class="bnav ${isAdmin() ? '' : 'n3'}">${bn}</nav>`;
     fillTempat();
@@ -145,7 +145,30 @@
     document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r));
     const v = $('#view'); v.innerHTML = '<div class="loading">Memuat…</div>';
     try { await VIEWS[r](v); } catch (e) { v.innerHTML = `<div class="note red">${esc(errMsg(e))}</div>`; }
+    v.classList.remove('view-in'); void v.offsetWidth; v.classList.add('view-in'); animate(v); scrollTo({ top: 0, behavior: 'smooth' });
   }
+  /* ---------- motion helpers ---------- */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stagger(root) {
+    [...root.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 12)));
+    ['.kpi', '.col', '.hb', '.feed li', 'tbody tr', '.tl li', '.loc'].forEach(sel => root.querySelectorAll(sel).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 20))));
+    root.querySelectorAll('.col .b').forEach((el, i) => el.style.setProperty('--i', i));
+  }
+  function countUp(root) {
+    if (reduce) return;
+    root.querySelectorAll('.kpi b, .loc .s b').forEach(el => {
+      const end = parseInt(el.textContent, 10); if (!(end > 0)) return; const t0 = performance.now(), d = 900;
+      const step = t => { const p = Math.min(1, (t - t0) / d); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    });
+  }
+  function animate(root) { stagger(root); countUp(root); }
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.id !== 'view') stagger(n.parentElement || n); }).observe(document.getElementById('root'), { childList: true, subtree: true });
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn'); if (!b || reduce) return; const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
+    const sp = document.createElement('span'); sp.className = 'rp'; sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    b.appendChild(sp); setTimeout(() => sp.remove(), 650);
+  });
   addEventListener('hashchange', route);
 
   /* ---------- dashboard ---------- */
