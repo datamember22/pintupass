@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEWU — Cari &amp; Pesan Semua di Satu Tempat</title>
+<meta name="claude:search" content="Demo website pemesanan gaya Mamikos yang menyatukan tiket wisata, cottage, kos-kosan, travel, sewa mobil, dan beli mobil. Pengunjung mencari lewat satu kotak cari, memfilter dengan tombol bulat, melihat detail, lalu memesan dalam tiga langkah sampai dapat e-tiket dan konfirmasi WhatsApp. Tampilan putih bersih dengan animasi halus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f5f6f5;--line:#e9ebe9;--ink:#1c1f1d;--mut:#727874;--acc:#13a061;--accd:#0d7d4b;--red:#e0443b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.015em}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 18px}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:700;background:var(--acc);color:#fff;transition:transform .15s,background .2s}
+.btn:hover{background:var(--accd)}.btn:active{transform:scale(.96)}
+.btn.line{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--ink);background:none;border:0;padding:0}
+.logo b{width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:17px}
+.tsearch{flex:1;max-width:380px;display:none;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 6px 0 12px;height:44px}
+.tsearch input{border:0;outline:0;flex:1;background:none}
+.tsearch button{border:0;background:var(--acc);color:#fff;border-radius:9px;padding:6px 12px;font-weight:700;font-size:14px}
+body.inner .tsearch{display:flex}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top .r a{font-size:14.5px;font-weight:600;color:var(--mut);text-decoration:none;padding:8px}
+.top .r .btn{min-height:40px;padding:8px 16px;font-size:14.5px}
+@media(max-width:700px){.top .r a{display:none}body.inner .logo span{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <button class="logo" id="home"><b>S</b><span>SEWU</span></button>
+  <form class="tsearch" id="tForm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#727874" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tQ" placeholder="Cari kos, cottage, mobil…" aria-label="Cari"><button>Cari</button></form>
+  <div class="r"><a href="#bantuan">Bantuan</a><button class="btn line" id="masuk">Masuk</button></div>
+</div></header>
+
+<main id="vHome">
+
+<style>
+.hero{padding:44px 0 26px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,5.5vw,46px);animation:fu .7s both}
+.hero .sub{color:var(--mut);font-size:17px;margin:8px 0 0;animation:fu .7s .1s both}
+.bigs{display:flex;gap:8px;margin-top:22px;max-width:620px;border:1.5px solid var(--line);border-radius:16px;padding:6px;background:#fff;box-shadow:0 10px 30px #0000000b;animation:fu .7s .2s both;transition:border-color .2s,box-shadow .2s}
+.bigs:focus-within{border-color:var(--acc);box-shadow:0 10px 30px #13a06122}
+.bigs svg{margin:12px 2px 0 10px;flex:none}
+.bigs input{flex:1;border:0;outline:0;min-height:44px;background:none}
+.city{position:absolute;right:0;top:20px;width:min(46%,520px);opacity:.9;pointer-events:none}
+.city path,.city rect,.city circle{fill:none;stroke:#cfd6d2;stroke-width:1.3}
+.cloud{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(26px)}}
+@media(max-width:800px){.city{display:none}}
+.cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:30px}
+.cat{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 8px 14px;text-align:center;transition:transform .25s,border-color .25s,box-shadow .25s;animation:fu .6s both}
+.cat:hover{transform:translateY(-5px);border-color:var(--acc);box-shadow:0 14px 28px #13a0611a}
+.cat i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 9px;border-radius:16px;background:#e9f7f0;transition:transform .35s}
+.cat:hover i{transform:rotate(-8deg) scale(1.08)}
+.cat i svg{width:30px;height:30px}
+.cat b{display:block;font-size:15px}.cat span{font-size:12.5px;color:var(--mut)}
+@media(max-width:800px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="hero"><div class="wrap">
+  <svg class="city" viewBox="0 0 520 180" aria-hidden="true"><g class="cloud"><path d="M60 40a12 12 0 0 1 22-6 10 10 0 0 1 18 6z"/><path d="M300 26a12 12 0 0 1 22-6 10 10 0 0 1 18 6z"/></g><path d="M20 178V120h30v58M60 178V90h24v88M94 178V60l14-20 14 20v118M132 178V100h36v78M178 178V70h20v108M206 178V110h40v68M256 178V50l20-24 20 24v128M306 178V96h30v82M346 178V128h24v50M380 178V80h34v98M424 178V112h28v66M460 178V70l16-14 16 14v108M0 178h520"/><path d="M100 80h16M100 100h16M100 120h16M262 70h28M262 92h28M262 114h28M386 100h22M386 124h22"/></svg>
+  <h1>Mau cari apa hari ini?</h1>
+  <p class="sub">Tiket wisata, penginapan, kos, travel, sampai mobil. Cari, pilih, langsung pesan.</p>
+  <form class="bigs" id="hForm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#727874" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hQ" placeholder="Contoh: kos putri, cottage, Innova…" aria-label="Kata kunci"><button class="btn">Cari</button></form>
+  <div class="cats" id="cats"></div>
+</div></section>
+
+<style>
+.promo{padding:14px 0 10px}
+.slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.slider::-webkit-scrollbar{display:none}
+.ban{flex:0 0 min(560px,88%);scroll-snap-align:start;border-radius:20px;min-height:170px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative;overflow:hidden;color:#fff}
+.ban h3{font-size:clamp(21px,3vw,27px);max-width:15em}
+.ban p{margin:0;opacity:.9;font-size:14.5px;max-width:28em}
+.ban em{font-style:normal;background:#fff;color:var(--ink);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;align-self:flex-start}
+.ban .orb{position:absolute;right:-30px;bottom:-40px;width:180px;height:180px;border-radius:50%;background:#ffffff22;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.sctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
+.sctl button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:9px;background:#d5d9d6;transition:width .3s,background .3s}.dots i.on{width:22px;background:var(--acc)}
+</style>
+<section class="promo"><div class="wrap">
+  <div class="slider" id="ban"></div>
+  <div class="sctl"><button id="bPrev" aria-label="Sebelumnya">‹</button><div class="dots" id="dots"></div><button id="bNext" aria-label="Berikutnya">›</button></div>
+</div></section>
+
+<style>
+.how{padding:40px 0}
+.how h2,.row h2{font-size:clamp(22px,3.4vw,28px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.step{background:var(--soft);border-radius:18px;padding:20px;display:flex;gap:14px;align-items:flex-start}
+.step b{flex:none;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px}
+.step h3{font-size:17px}.step p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how" id="cara"><div class="wrap rv">
+  <h2>Cara pesan, cuma 3 langkah</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><div><h3>Cari &amp; pilih</h3><p>Ketik yang kamu butuhkan atau klik kategori di atas.</p></div></div>
+    <div class="step"><b>2</b><div><h3>Isi tanggal &amp; data</h3><p>Harga langsung dihitung otomatis, tidak ada biaya tersembunyi.</p></div></div>
+    <div class="step"><b>3</b><div><h3>Konfirmasi via WhatsApp</h3><p>Dapat kode booking, admin langsung membalas.</p></div></div>
+  </div>
+</div></section>
+
+<style>
+.row{padding:22px 0 26px}
+.rh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rh p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.rh .all{border:0;background:none;font-weight:700;text-decoration:underline;font-size:14.5px;white-space:nowrap;padding:10px 0}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track .card{flex:0 0 236px;scroll-snap-align:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 30px #0000000f}
+.card .pic{aspect-ratio:16/10.5;position:relative;overflow:hidden;background:var(--soft)}
+.card .pic svg{width:100%;height:100%;display:block;transition:transform .6s}
+.card:hover .pic svg{transform:scale(1.07)}
+.card .bd{padding:10px 12px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.bg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.bg .t{border:1px solid #cfd4d1;border-radius:6px;padding:1px 7px;font-weight:700}
+.bg .st{font-weight:700}.bg .st::before{content:"★ ";color:var(--acc)}
+.bg .sisa{color:var(--red);font-style:italic}
+.card h3{font-size:15px;font-weight:600}
+.card .loc{font-size:13.5px;font-weight:700}
+.card .fac{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .disc{font-size:12.5px;color:var(--red);font-weight:700;margin-top:4px}
+.card .disc s{color:var(--mut);font-weight:400;margin-left:4px}
+.card .pr{font-size:16px;font-weight:800}.card .pr small{font-weight:500;color:var(--mut);font-size:12.5px}
+.trust{background:var(--soft);padding:34px 0;margin-top:20px}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tg div{display:flex;gap:12px;align-items:center;font-size:14.5px}
+.tg svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:#fff}
+.tg b{display:block;font-size:15.5px}
+@media(max-width:800px){.tg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="rows"></div>
+<section class="trust rv"><div class="wrap tg">
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="#13a061" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><b>Transaksi aman</b>Bayar hanya lewat kanal resmi SEWU.</span></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="#13a061" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8"/></svg><span><b>Admin siap bantu</b>Tanya apa saja lewat WhatsApp.</span></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="#13a061" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><b>Harga jelas</b>Total dihitung otomatis sebelum pesan.</span></div>
+</div></section>
+</main>
+
+<style>
+.view{display:none;padding:22px 0 60px;animation:fu .45s backwards}
+.view.on{display:block}
+.lh h1{font-size:clamp(24px,4vw,30px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;min-height:42px;font-weight:600;font-size:14.5px;transition:all .2s;display:flex;gap:6px;align-items:center}
+.chip:hover{border-color:#b9c2bd}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.chip .n{background:var(--acc);color:#fff;border-radius:9px;font-size:11.5px;padding:0 6px}
+.chips2{border-top:1px solid var(--line);padding-top:12px}
+.count{color:var(--mut);font-size:14px;margin:10px 0 14px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.lgrid .card{animation:fu .5s both}
+@media(max-width:600px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lgrid .card h3{font-size:14px}.lgrid .card .pr{font-size:15px}.lgrid .card .fac{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+.sk{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.sk i{display:block;background:linear-gradient(90deg,#eef0ee 25%,#f8f9f8 50%,#eef0ee 75%);background-size:300% 100%;animation:sh 1.2s infinite}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+.sk .a{aspect-ratio:16/10.5}.sk .b{height:12px;margin:12px 12px 0;border-radius:6px;width:60%}.sk .c{height:12px;margin:8px 12px 14px;border-radius:6px;width:85%}
+.none{text-align:center;padding:50px 10px;color:var(--mut)}
+.none b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+</style>
+<section class="view" id="vList"><div class="wrap">
+  <div class="lh"><h1 id="lTitle">Semua layanan</h1></div>
+  <div class="chips" id="cChips"></div>
+  <div class="chips chips2" id="fChips"></div>
+  <p class="count" id="lCount"></p>
+  <div class="lgrid" id="lGrid"></div>
+</div></section>
+
+<style>
+.back{border:0;background:none;font-weight:700;display:flex;gap:6px;align-items:center;padding:8px 0;min-height:44px}
+.gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;border-radius:18px;overflow:hidden;margin-top:6px;aspect-ratio:2.3/1}
+.gal div{position:relative;overflow:hidden;background:var(--soft)}
+.gal div:first-child{grid-row:1/3}
+.gal svg{width:100%;height:100%;display:block;transition:transform 6s ease-out}
+.gal:hover svg{transform:scale(1.06)}
+.gal .ph{position:absolute;right:10px;bottom:10px;background:#fff;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:700}
+@media(max-width:700px){.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;aspect-ratio:16/10}.gal div:not(:first-child){display:none}.gal div:first-child{grid-row:auto}}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:34px;margin-top:22px;align-items:start}
+.dg h1{font-size:clamp(24px,4vw,32px);margin:8px 0 4px}
+.dg .loc{color:var(--mut)}
+.blk{border-top:1px solid var(--line);padding:20px 0}
+.blk h2{font-size:19px;margin-bottom:12px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.fg span{display:flex;gap:10px;align-items:center;font-size:15px}
+.fg span::before{content:"";width:22px;height:22px;flex:none;border-radius:7px;background:#e9f7f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313a061' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
+.rules{margin:0;padding-left:20px;display:grid;gap:6px;color:#3e4440}
+.map{border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:2.6/1;position:relative}
+.map svg{width:100%;height:100%;display:block}
+.pin{animation:bob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bk{position:sticky;top:84px;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 34px #0000000d}
+.bk .disc{color:var(--red);font-weight:700;font-size:13.5px}.bk .disc s{color:var(--mut);font-weight:400}
+.bk .p{font-size:24px;font-weight:800}.bk .p small{font-size:14px;color:var(--mut);font-weight:500}
+.bk .btn{width:100%;margin-top:14px}
+.bk ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--mut)}
+.bk li::before{content:"✓ ";color:var(--acc);font-weight:800}
+.mbar{display:none}
+@media(max-width:860px){.dg{grid-template-columns:minmax(0,1fr)}.bk{display:none}.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;justify-content:space-between;animation:fu .4s both}.mbar b{font-size:18px;display:block}.mbar small{color:var(--mut)}#vDetail{padding-bottom:110px}}
+</style>
+<section class="view" id="vDetail"><div class="wrap" id="dBody"></div></section>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot b{color:var(--ink)}
+</style>
+<footer class="foot" id="bantuan"><div class="wrap">
+  <div><b>SEWU</b><br>Wisata · Cottage · Kos · Travel · Sewa Mobil · Beli Mobil<br>Butuh bantuan? WhatsApp admin: +62 812-3456-7890 (contoh)</div>
+  <div>Demo konsep. Nama, gambar, dan harga adalah contoh.</div>
+</div></footer>
+
+<style>
+.ov{position:fixed;inset:0;z-index:60;background:#0a0d0b88;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;transform:translateY(40px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ov.on .sheet{transform:none}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.sh h3{font-size:18px}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-size:20px}
+.sbody{padding:18px}
+.prog{display:flex;gap:6px;margin-bottom:16px}
+.prog i{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden;position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .45s}
+.prog i.on::after{transform:none}
+.slbl{font-size:13px;color:var(--mut);font-weight:600}
+.stitle{font-size:20px;font-weight:800;margin:2px 0 14px}
+.pane{animation:fu .35s both}
+.ff{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ff label{display:grid;gap:5px;font-size:13.5px;font-weight:600;color:var(--mut)}
+.ff .full{grid-column:1/-1}
+.ff input,.ff select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%;background:#fff;color:var(--ink);transition:border-color .2s}
+.ff input:focus,.ff select:focus{border-color:var(--acc);outline:0}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;min-height:48px}
+.stepper button{width:46px;height:46px;border:0;background:none;font-size:22px;color:var(--acc);font-weight:700}
+.stepper output{flex:1;text-align:center;font-weight:700;color:var(--ink)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:46px;font-weight:600;font-size:14.5px;color:var(--ink);transition:all .2s}
+.seg button.on{border-color:var(--acc);background:#e9f7f0;color:var(--accd)}
+.sum{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:6px;font-size:14.5px;margin-top:16px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{border-top:1px dashed #cfd4d1;padding-top:8px;font-weight:800;font-size:18px}
+.nav2{display:flex;gap:10px;margin-top:16px}.nav2 .btn{flex:1}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-top:6px}
+.done{text-align:center}
+.chk{width:74px;height:74px;margin:6px auto 10px}
+.chk circle{stroke-dasharray:220;stroke-dashoffset:220;animation:draw .7s forwards}
+.chk path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.tkt{border:1.5px dashed #cfd4d1;border-radius:16px;padding:16px;margin-top:14px;display:flex;gap:14px;align-items:center;text-align:left}
+.tkt svg{width:96px;height:96px;flex:none}
+.tkt .code{font-size:22px;font-weight:800;letter-spacing:.05em;color:var(--accd)}
+.tkt small{color:var(--mut);display:block;font-size:13px}
+.wa{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px;text-decoration:none;background:#1faa59;color:#fff;border-radius:12px;min-height:50px;font-weight:700}
+.chk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk2 label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:14.5px;color:var(--ink);font-weight:500}
+.chk2 input{width:18px;height:18px;accent-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const rk=n=>n>=1e6?'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':Math.round(n/1e3)+'rb';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=k=>{const d=new Date();d.setDate(d.getDate()+k);return dstr(d)};
+const pd=s=>{const[y,m,d]=(s||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fD=s=>pd(s).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+const WA='6281234567890';
+
+const CATS=[
+ {k:'wisata',n:'Tiket Wisata',s:'Air terjun & tur',row:'Tiket wisata favorit',rs:'Pesan online, tidak perlu antre di loket',u:'/orang',ic:'<path d="M4 20c2-8 4-12 8-16 4 4 6 8 8 16"/><path d="M10 10v8M14 10v8M12 7v11"/>'},
+ {k:'cottage',n:'Cottage',s:'Menginap view alam',row:'Cottage & glamping',rs:'Bangun tidur langsung lihat alam',u:'/malam',ic:'<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'},
+ {k:'kos',n:'Cari Kos',s:'Putra, putri, campur',row:'Kos siap huni',rs:'Bayar bulanan, bisa survei dulu',u:'/bulan',ic:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>'},
+ {k:'travel',n:'Travel',s:'Antar kota & bandara',row:'Travel antar kota',rs:'Dijemput langsung di alamatmu',u:'/kursi',ic:'<rect x="3" y="5" width="18" height="12" rx="3"/><path d="M3 11h18M7 17v2M17 17v2"/>'},
+ {k:'rental',n:'Sewa Mobil',s:'Lepas kunci / sopir',row:'Sewa mobil harian',rs:'Lepas kunci atau dengan sopir',u:'/hari',ic:'<path d="M3 15l2-6h14l2 6v3H3z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'},
+ {k:'showroom',n:'Beli Mobil',s:'Mobil bekas terawat',row:'Mobil bekas siap pakai',rs:'Bisa kredit, DP mulai 20%',u:'',ic:'<path d="M2 20h20M4 20V8l8-5 8 5v12"/><path d="M7 16l1.5-4h7l1.5 4z"/>'}
+];
+const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
+
+const I=[
+ {id:1,k:'wisata',n:'Tiket Masuk Air Terjun Tumpak Sewu',loc:'Pronojiwo, Lumajang',p:20000,r:4.9,h:174,f:['Jalur panorama','Spot foto','Parkir luas','Toilet','Warung makan'],d:'Air terjun tirai raksasa dengan ratusan aliran air. Tiket sudah termasuk akses jalur panorama.',ru:['Buka setiap hari 06.00–17.00','Anak di bawah 3 tahun gratis','Jaga kebersihan, bawa pulang sampahmu']},
+ {id:2,k:'wisata',n:'Paket Trekking ke Dasar Air Terjun',loc:'Pronojiwo, Lumajang',p:150000,o:175000,r:4.8,h:190,f:['Pemandu lokal','Jas hujan','Asuransi','Air mineral'],d:'Turun ke dasar air terjun dan Goa Tetes ditemani pemandu berpengalaman. Durasi sekitar 3 jam.',ru:['Usia minimal 10 tahun','Pakai sandal gunung / sepatu','Tidak untuk ibu hamil']},
+ {id:3,k:'wisata',n:'Paket Sunrise + Foto Profesional',loc:'Pronojiwo, Lumajang',p:275000,r:4.9,h:160,f:['Berangkat subuh','Fotografer','Sarapan','20 foto edit'],d:'Nikmati matahari terbit di atas air terjun, pulang bawa foto bagus untuk dipajang.',ru:['Kumpul pukul 04.30','Foto dikirim maks. 2 hari']},
+ {id:4,k:'cottage',n:'Cottage Tebing View Air Terjun',loc:'Pronojiwo, Lumajang',p:650000,o:750000,r:4.8,h:28,sisa:2,f:['Kasur queen','Sarapan','Balkon','Air panas','Wi-Fi','Parkir mobil'],d:'Cottage kayu di tepi tebing. Bangun tidur langsung lihat kabut dan air terjun.',ru:['Check-in 14.00, check-out 12.00','Maks. 2 tamu + 1 extra bed','Dilarang merokok di kamar']},
+ {id:5,k:'cottage',n:'Cottage Keluarga 2 Kamar',loc:'Pronojiwo, Lumajang',p:950000,r:4.7,h:20,f:['2 kamar','Dapur','Area BBQ','Air panas','Wi-Fi','Parkir mobil'],d:'Cocok untuk keluarga atau rombongan, ada dua kamar dan ruang santai yang luas.',ru:['Check-in 14.00, check-out 12.00','Maks. 5 tamu']},
+ {id:6,k:'cottage',n:'Glamping Lembah Hijau',loc:'Pronojiwo, Lumajang',p:480000,o:540000,r:4.6,h:110,sisa:1,f:['Tenda glamping','Api unggun','K. mandi dalam','Sarapan'],d:'Tenda nyaman di tengah kebun. Malamnya api unggun dan langit penuh bintang.',ru:['Check-in 14.00, check-out 11.00','Maks. 2 tamu']},
+ {id:7,k:'kos',t:'Putri',n:'Kos Putri Melati Tipe A',loc:'Dekat kampus',p:750000,o:800000,r:4.7,h:300,sisa:2,f:['K. mandi dalam','Wi-Fi','Kasur','Lemari','Meja','Akses 24 jam'],d:'Lingkungan aman dengan CCTV dan penjaga kos, 5 menit jalan kaki ke kampus.',ru:['Khusus putri','Tamu lawan jenis hanya di ruang tamu','Listrik termasuk']},
+ {id:8,k:'kos',t:'Putra',n:'Kos Putra Garuda',loc:'Pusat kota',p:600000,r:4.5,h:200,f:['Wi-Fi','Kasur','Parkir motor','Dapur bersama'],d:'Harga hemat untuk mahasiswa dan pekerja, dekat warung dan minimarket.',ru:['Khusus putra','Listrik bayar sendiri (token)']},
+ {id:9,k:'kos',t:'Campur',n:'Kos Eksklusif AC Tipe B',loc:'Pusat kota',p:1300000,o:1450000,r:4.9,h:260,sisa:1,f:['AC','K. mandi dalam','Wi-Fi','Kasur','Laundry','Akses 24 jam'],d:'Kamar full furnished, cocok untuk pekerja profesional dan pasutri.',ru:['Boleh pasutri (bawa surat nikah)','Listrik termasuk']},
+ {id:10,k:'kos',t:'Putri',n:'Kos Putri Anggrek Hemat',loc:'Dekat kampus',p:550000,r:4.4,h:330,sisa:3,f:['Wi-Fi','Kasur','Lemari','Dapur bersama'],d:'Pilihan paling hemat, bersih dan tenang untuk belajar.',ru:['Khusus putri','Jam malam 22.00']},
+ {id:11,k:'travel',n:'Malang ⇄ Tumpak Sewu',loc:'Jemput di hotel/kos',p:125000,r:4.8,h:200,f:['Hiace','AC','2x sehari','Bagasi 15 kg'],d:'Berangkat pagi dan siang, dijemput langsung di alamatmu.',ru:['Datang 15 menit sebelum jemput','Bagasi maks. 15 kg']},
+ {id:12,k:'travel',n:'Surabaya ⇄ Malang',loc:'Door to door',p:110000,r:4.7,h:215,f:['Jemput alamat','AC','6x sehari','Bagasi 20 kg'],d:'Travel door to door dengan 6 jadwal setiap hari.',ru:['Pembatalan maks. H-1']},
+ {id:13,k:'travel',n:'Antar Bandara Juanda',loc:'Dari Malang / Batu',p:175000,o:200000,r:4.8,h:230,f:['On time','AC','Wi-Fi','Bagasi 20 kg'],d:'Sopir memantau jadwal pesawatmu, dijamin tidak terlambat.',ru:['Sebutkan jam penerbangan saat pesan']},
+ {id:14,k:'rental',n:'Toyota Avanza',loc:'Lepas kunci / sopir',p:350000,r:4.7,h:350,f:['7 kursi','Manual','Asuransi','Antar ke lokasi'],d:'Mobil keluarga irit dan nyaman untuk dalam maupun luar kota.',ru:['Lepas kunci: KTP + SIM A','Bensin dikembalikan seperti awal']},
+ {id:15,k:'rental',n:'Toyota Innova Reborn',loc:'Lepas kunci / sopir',p:600000,o:650000,r:4.9,h:335,f:['7 kursi','Matic','Diesel','Asuransi'],d:'Nyaman untuk perjalanan jauh dan menjamu tamu penting.',ru:['Lepas kunci: KTP + SIM A','Maks. pemakaian 24 jam/hari']},
+ {id:16,k:'rental',n:'Toyota Hiace Premio',loc:'Dengan sopir',p:1200000,r:4.8,h:320,f:['14 kursi','Sopir','AC','Audio'],d:'Untuk rombongan wisata, gathering kantor, atau ziarah.',ru:['Harga belum termasuk BBM & tol','Wajib dengan sopir']},
+ {id:17,k:'showroom',n:'Toyota Fortuner VRZ 2019',loc:'Km 48.000 · Diesel · Matic',p:445000000,r:4.9,h:30,f:['Tangan pertama','Pajak panjang','Servis resmi','Bebas banjir'],d:'Kondisi istimewa, bebas tabrak dan banjir. Garansi mesin 6 bulan.',ru:['Bisa tukar tambah','Bisa kredit, DP mulai 20%']},
+ {id:18,k:'showroom',n:'Honda HR-V SE 2021',loc:'Km 32.000 · Bensin · Matic',p:315000000,r:4.8,h:5,f:['Sunroof','Kamera mundur','Servis resmi','Ban baru'],d:'Seperti baru, interior terawat, siap pakai.',ru:['Bisa tukar tambah','Bisa kredit, DP mulai 20%']},
+ {id:19,k:'showroom',n:'Mitsubishi Xpander Ultimate 2020',loc:'Km 55.000 · Bensin · Matic',p:205000000,r:4.7,h:200,f:['7 kursi','Kaki-kaki senyap','Servis resmi','Pajak hidup'],d:'MPV keluarga favorit, siap kredit DP ringan.',ru:['Bisa tukar tambah','Bisa kredit, DP mulai 20%']}
+];
+
+/* ---------- soft illustrations ---------- */
+function art(it,v=0){
+ const h=(it.h+v*40)%360,k=it.k,g='g'+it.id+'_'+v;
+ let s=`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 45% 84%)"/><stop offset="1" stop-color="hsl(${(h+25)%360} 50% 94%)"/></linearGradient></defs><rect width="320" height="200" fill="url(#${g})"/><circle cx="${250-v*60}" cy="46" r="20" fill="#ffffff99"/>`;
+ if(k==='wisata'){s+=`<path d="M0 70Q80 44 160 62T320 58V200H0Z" fill="#7fae95"/><path d="M40 80C50 120 50 160 46 200H274C270 160 270 120 280 80Q160 64 40 80Z" fill="#5e8f78"/>`;for(let i=0;i<14;i++){const x=58+i*15;s+=`<path d="M${x} 77C${x+2} 120 ${x-2} 160 ${x+1} 200" stroke="#fff" stroke-width="${3+i%3}" fill="none" opacity="${.6+(i%3)*.13}"/>`}s+=`<ellipse cx="160" cy="198" rx="150" ry="16" fill="#fff" opacity=".8"/>`}
+ else if(k==='cottage'){s+=`<path d="M0 120Q90 74 180 110T320 96V200H0Z" fill="#9cc2a6"/><path d="M0 152Q120 124 320 152V200H0Z" fill="#7ba98a"/><path d="M110 150L160 100 210 150Z" fill="#b07c57"/><rect x="122" y="140" width="76" height="46" fill="#d4a37c"/><rect x="150" y="156" width="20" height="30" fill="#8c5b3b"/><rect x="128" y="150" width="16" height="14" fill="#fff3c9"/><rect x="176" y="150" width="16" height="14" fill="#fff3c9"/><circle cx="62" cy="128" r="22" fill="#6e9f80"/><rect x="59" y="140" width="6" height="40" fill="#8c5b3b"/>`}
+ else if(k==='kos'){s+=`<rect y="172" width="320" height="28" fill="#c9cfcc"/><rect x="92" y="52" width="136" height="128" rx="4" fill="#fff"/><rect x="92" y="52" width="136" height="12" fill="hsl(${h} 30% 62%)"/>`;for(let r=0;r<4;r++)for(let c=0;c<4;c++)s+=`<rect x="${104+c*31}" y="${74+r*24}" width="19" height="14" rx="2" fill="${(r+c+v)%3?'#cfe6f2':'#fff1c4'}"/>`;s+=`<rect x="148" y="160" width="24" height="20" fill="hsl(${h} 25% 55%)"/><circle cx="50" cy="152" r="22" fill="#8fbb9c"/><circle cx="276" cy="154" r="18" fill="#8fbb9c"/>`}
+ else if(k==='travel'){s+=`<path d="M0 130Q160 104 320 130V200H0Z" fill="#a6c9ad"/><path d="M0 160L320 150V200H0Z" fill="#8b9490"/><path d="M0 178L320 170" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/><rect x="88" y="104" width="150" height="56" rx="12" fill="hsl(${h} 35% 60%)"/>`;for(let i=0;i<4;i++)s+=`<rect x="${100+i*30}" y="112" width="22" height="16" rx="3" fill="#e8f4fb"/>`;s+=`<circle cx="118" cy="162" r="11" fill="#3b403d"/><circle cx="208" cy="162" r="11" fill="#3b403d"/>`}
+ else if(k==='rental'){s+=`<rect y="150" width="320" height="50" fill="#8b9490"/><path d="M0 150Q160 122 320 150Z" fill="#a6c9ad"/><path d="M70 150L95 112H220L252 140 262 150V168H66V150Z" fill="hsl(${h} 35% 58%)"/><path d="M104 118H160V140H90ZM168 118H214L238 140H168Z" fill="#e8f4fb"/><circle cx="108" cy="168" r="15" fill="#3b403d"/><circle cx="224" cy="168" r="15" fill="#3b403d"/><circle cx="108" cy="168" r="6" fill="#ddd"/><circle cx="224" cy="168" r="6" fill="#ddd"/>`}
+ else{s+=`<rect width="320" height="200" fill="#eef0ef"/><rect y="150" width="320" height="50" fill="#dfe3e1"/><ellipse cx="160" cy="166" rx="120" ry="9" fill="#0001"/><path d="M60 160L84 118H222L256 148 264 160V172H56V160Z" fill="hsl(${h} 30% 55%)"/><path d="M94 124H156V146H80ZM164 124H216L240 146H164Z" fill="#dcebf3"/><circle cx="100" cy="172" r="15" fill="#2e3230"/><circle cx="226" cy="172" r="15" fill="#2e3230"/><circle cx="100" cy="172" r="6" fill="#ddd"/><circle cx="226" cy="172" r="6" fill="#ddd"/>`}
+ return s+'</svg>';
+}
+const icon=(k,c='#13a061')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${CM[k].ic}</svg>`;
+const unit=i=>CM[i.k].u;
+function card(i,ix=0){
+ const c=CM[i.k];
+ return `<button class="card" data-id="${i.id}" style="animation-delay:${ix*60}ms"><div class="pic">${art(i)}</div><div class="bd"><div class="bg"><span class="t">${i.t||c.n}</span><span class="st">${i.r}</span>${i.sisa?`<span class="sisa">Sisa ${i.sisa} ${i.k==='kos'?'kamar':'unit'}</span>`:''}</div><h3>${i.n}</h3><div class="loc">${i.loc}</div><div class="fac">${i.f.join(' · ')}</div>${i.o?`<div class="disc">Hemat ${rk(i.o-i.p)}<s>${rp(i.o)}</s></div>`:'<div style="height:6px"></div>'}<div class="pr">${rp(i.p)}<small>${unit(i)}</small></div></div></button>`;
+}
+
+/* ---------- home ---------- */
+$('cats').innerHTML=CATS.map((c,ix)=>`<button class="cat" data-c="${c.k}" style="animation-delay:${.25+ix*.06}s"><i>${icon(c.k)}</i><b>${c.n}</b><span>${c.s}</span></button>`).join('');
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(b)openList(b.dataset.c,'')};
+const BAN=[
+ {bg:'#13a061',e:'Promo akhir tahun',h:'Menginap 2 malam, hemat sampai 15%',p:'Berlaku untuk semua cottage dan glamping.',go:'cottage'},
+ {bg:'#2b2f2d',e:'Baru',h:'Satu paket: cottage + tiket + mobil',p:'Liburan ke Tumpak Sewu tanpa ribet urus satu-satu.',go:'wisata'},
+ {bg:'#3e6fb0',e:'Anak kos',h:'Kos bulan pertama lebih murah',p:'Bisa jadwalkan survei kamar dulu, gratis.',go:'kos'},
+ {bg:'#b5603a',e:'Showroom',h:'Kredit mobil, DP mulai 20%',p:'Simulasi cicilan langsung keluar di halaman mobil.',go:'showroom'}
+];
+$('ban').innerHTML=BAN.map((b,i)=>`<button class="ban" data-go="${b.go}" style="background:${b.bg};border:0;text-align:left"><em>${b.e}</em><h3>${b.h}</h3><p>${b.p}</p><span class="orb" style="animation-delay:${i*.7}s"></span></button>`).join('');
+$('dots').innerHTML=BAN.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+let bi=0;const bs=$('ban');
+const toB=i=>{bi=(i+BAN.length)%BAN.length;bs.scrollTo({left:bs.children[bi].offsetLeft-bs.offsetLeft,behavior:'smooth'})};
+bs.addEventListener('scroll',()=>{const w=bs.children[0].offsetWidth+16;const n=Math.round(bs.scrollLeft/w);bi=Math.min(n,BAN.length-1);[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===bi))},{passive:true});
+$('bPrev').onclick=()=>toB(bi-1);$('bNext').onclick=()=>toB(bi+1);
+let bt=setInterval(()=>{if(!$('vHome').hidden)toB(bi+1)},4500);
+bs.addEventListener('pointerdown',()=>clearInterval(bt),{once:true});
+bs.onclick=e=>{const b=e.target.closest('.ban');if(b)openList(b.dataset.go,'')};
+
+$('rows').innerHTML=CATS.map(c=>`<section class="row rv"><div class="wrap"><div class="rh"><div><h2>${c.row}</h2><p>${c.rs}</p></div><button class="all" data-c="${c.k}">Lihat semua</button></div><div class="track">${I.filter(i=>i.k===c.k).map(card).join('')}</div></div></section>`).join('');
+$('rows').onclick=e=>{const a=e.target.closest('.all');if(a)return openList(a.dataset.c,'');const c=e.target.closest('.card');if(c)openDetail(+c.dataset.id)};
+
+/* ---------- views ---------- */
+const VS=['vHome','vList','vDetail'];
+function show(v){VS.forEach(x=>{const el=$(x);const on=x===v;if(x==='vHome')el.hidden=!on;else el.classList.toggle('on',on)});document.body.classList.toggle('inner',v!=='vHome');scrollTo({top:0,behavior:'instant'});reveal()}
+$('home').onclick=()=>show('vHome');
+$('masuk').onclick=()=>sheetMsg('Masuk / Daftar','Di versi asli, tamu bisa masuk pakai nomor WhatsApp untuk melihat riwayat pesanan dan e-tiket.');
+
+/* ---------- list ---------- */
+let L={c:'',q:'',t:'',max:0,fac:[],sort:'rek'};
+function openList(c,q){L={c,q,t:'',max:0,fac:[],sort:'rek'};$('tQ').value=q;show('vList');drawList(true)}
+function maxFor(c){const a=I.filter(i=>!c||i.k===c).map(i=>i.p);return Math.max(...a)}
+function facFor(c){return [...new Set(I.filter(i=>!c||i.k===c).flatMap(i=>i.f))].slice(0,14)}
+function filtered(){
+ const q=L.q.toLowerCase().trim();
+ let a=I.filter(i=>(!L.c||i.k===L.c)&&(!q||(i.n+' '+i.loc+' '+i.f.join(' ')+' '+CM[i.k].n+' '+CM[i.k].s+' '+(i.t||'')).toLowerCase().includes(q))&&(!L.t||i.t===L.t)&&(!L.max||i.p<=L.max)&&L.fac.every(f=>i.f.includes(f)));
+ if(L.sort==='murah')a.sort((x,y)=>x.p-y.p);else if(L.sort==='mahal')a.sort((x,y)=>y.p-x.p);else if(L.sort==='rating')a.sort((x,y)=>y.r-x.r);
+ return a;
+}
+const SORTS={rek:'Paling direkomendasikan',murah:'Harga termurah',mahal:'Harga termahal',rating:'Rating tertinggi'};
+function drawList(load){
+ $('lTitle').textContent=L.q?`Hasil untuk “${L.q}”`:L.c?CM[L.c].row:'Semua layanan';
+ $('cChips').innerHTML=[['','Semua'],...CATS.map(c=>[c.k,c.n])].map(([k,n])=>`<button class="chip ${L.c===k?'on':''}" data-c="${k}">${k?icon(k,L.c===k?'#fff':'#1c1f1d').replace('<svg','<svg width="18" height="18"'):''}${n}</button>`).join('');
+ const f=[];
+ if(L.c==='kos')f.push(`<button class="chip ${L.t?'on':''}" data-f="tipe">${L.t?'Kos '+L.t:'Tipe kos'} ▾</button>`);
+ f.push(`<button class="chip ${L.max?'on':''}" data-f="harga">${L.max?'Maks. '+rk(L.max):'Harga'} ▾</button>`);
+ f.push(`<button class="chip ${L.fac.length?'on':''}" data-f="fas">Fasilitas${L.fac.length?` <span class="n">${L.fac.length}</span>`:''} ▾</button>`);
+ f.push(`<button class="chip" data-f="urut">⇅ ${SORTS[L.sort]}</button>`);
+ if(L.t||L.max||L.fac.length)f.push(`<button class="chip" data-f="reset" style="color:#e0443b">Hapus filter</button>`);
+ $('fChips').innerHTML=f.join('');
+ const on=$('cChips').querySelector('.on');if(on)$('cChips').scrollLeft=on.offsetLeft-18;
+ const a=filtered();
+ const put=()=>{$('lCount').textContent=`${a.length} pilihan ditemukan`;$('lGrid').innerHTML=a.length?a.map(card).join(''):'<div class="none" style="grid-column:1/-1"><b>Belum ada yang cocok</b>Coba kata lain atau hapus filter.</div>'};
+ if(load){$('lCount').textContent='Mencari…';$('lGrid').innerHTML=Array.from({length:8},()=>'<div class="sk"><i class="a"></i><i class="b"></i><i class="c"></i></div>').join('');setTimeout(put,650)}else put();
+}
+$('cChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;L.c=b.dataset.c;L.t='';L.max=0;L.fac=[];drawList(true)};
+$('fChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const f=b.dataset.f;
+ if(f==='reset'){L.t='';L.max=0;L.fac=[];return drawList(true)}
+ if(f==='tipe')return pick('Tipe kos',[['','Semua'],['Putri','Putri'],['Putra','Putra'],['Campur','Campur']],L.t,v=>{L.t=v});
+ if(f==='urut')return pick('Urutkan',Object.entries(SORTS),L.sort,v=>{L.sort=v});
+ if(f==='harga'){const mx=maxFor(L.c),cur=L.max||mx,st=Math.max(10000,Math.round(mx/40/10000)*10000);
+  openSheet('Atur harga',`<div class="sbody"><p class="slbl">Harga maksimal</p><p class="stitle" id="hv">${rp(cur)}</p><input type="range" id="hr" min="${st}" max="${mx}" step="${st}" value="${cur}" aria-label="Harga maksimal"><div class="nav2"><button class="btn line" id="hx">Hapus</button><button class="btn" id="ho">Terapkan</button></div></div>`);
+  $('hr').oninput=()=>$('hv').textContent=rp(+$('hr').value);
+  $('hx').onclick=()=>{L.max=0;closeS();drawList(true)};$('ho').onclick=()=>{L.max=+$('hr').value>=mx?0:+$('hr').value;closeS();drawList(true)};return}
+ if(f==='fas'){const fs=facFor(L.c);
+  openSheet('Fasilitas',`<div class="sbody"><div class="chk2">${fs.map((x,j)=>`<label><input type="checkbox" value="${x}" ${L.fac.includes(x)?'checked':''} id="fc${j}">${x}</label>`).join('')}</div><div class="nav2"><button class="btn line" id="fx">Hapus</button><button class="btn" id="fo">Simpan</button></div></div>`);
+  $('fx').onclick=()=>{L.fac=[];closeS();drawList(true)};$('fo').onclick=()=>{L.fac=[...$('sheet').querySelectorAll('input:checked')].map(x=>x.value);closeS();drawList(true)};}
+};
+function pick(title,opts,cur,set){openSheet(title,`<div class="sbody"><div class="seg" style="flex-direction:column">${opts.map(([v,n])=>`<button data-v="${v}" class="${v===cur?'on':''}" style="text-align:left">${n}</button>`).join('')}</div></div>`);$('sheet').querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);closeS();drawList(true)}}}
+$('lGrid').onclick=e=>{const c=e.target.closest('.card');if(c)openDetail(+c.dataset.id)};
+const doSearch=q=>openList('',q);
+$('hForm').onsubmit=e=>{e.preventDefault();doSearch($('hQ').value.trim())};
+$('tForm').onsubmit=e=>{e.preventDefault();doSearch($('tQ').value.trim())};
+
+/* ---------- detail ---------- */
+let D=null,from='vHome';
+function openDetail(id){
+ from=document.body.classList.contains('inner')&&$('vList').classList.contains('on')?'vList':'vHome';
+ const i=I.find(x=>x.id===id);D=i;const c=CM[i.k];
+ const cta=i.k==='showroom'?'Ajukan kredit / test drive':i.k==='kos'?'Ajukan sewa':'Pesan sekarang';
+ $('dBody').innerHTML=`<button class="back" id="dBack">‹ Kembali</button>
+ <div class="gal"><div>${art(i,0)}</div><div>${art(i,1)}</div><div>${art(i,2)}<span class="ph">Lihat semua foto</span></div></div>
+ <div class="dg"><div>
+  <div class="bg"><span class="t">${i.t?'Kos '+i.t:c.n}</span><span class="st">${i.r}</span>${i.sisa?`<span class="sisa">Sisa ${i.sisa} ${i.k==='kos'?'kamar':'unit'}</span>`:''}</div>
+  <h1>${i.n}</h1><div class="loc">${i.loc}</div>
+  <div class="blk" style="margin-top:16px"><h2>Tentang</h2><p style="margin:0;color:#3e4440">${i.d}</p></div>
+  <div class="blk"><h2>${i.k==='showroom'?'Kelebihan mobil ini':'Fasilitas'}</h2><div class="fg">${i.f.map(x=>`<span>${x}</span>`).join('')}</div></div>
+  <div class="blk"><h2>Info penting</h2><ul class="rules">${i.ru.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="blk"><h2>Lokasi</h2><div class="map"><svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid slice"><rect width="520" height="200" fill="#eef3ef"/><path d="M0 140C120 110 200 170 320 120S470 70 520 90" stroke="#fff" stroke-width="14" fill="none"/><path d="M180 0C200 80 170 120 230 200" stroke="#fff" stroke-width="10" fill="none"/><path d="M0 40C80 60 160 30 260 50S420 30 520 60" stroke="#cfe3f0" stroke-width="12" fill="none"/><rect x="60" y="150" width="60" height="30" rx="4" fill="#dfe8e2"/><rect x="380" y="130" width="80" height="40" rx="4" fill="#dfe8e2"/><circle cx="260" cy="118" r="28" fill="#13a06122"/><g class="pin"><path d="M260 120c-10-14-18-22-18-32a18 18 0 0 1 36 0c0 10-8 18-18 32z" fill="#13a061"/><circle cx="260" cy="88" r="7" fill="#fff"/></g></svg></div><p style="color:var(--mut);font-size:14px;margin:8px 0 0">${i.loc}. Alamat lengkap dikirim setelah pemesanan.</p></div>
+ </div>
+ <aside class="bk">${i.o?`<div class="disc">Hemat ${rk(i.o-i.p)} <s>${rp(i.o)}</s></div>`:''}<div class="p">${rp(i.p)}<small>${unit(i)}</small></div><button class="btn" id="dGo">${cta}</button><button class="btn line" id="dAsk" style="width:100%;margin-top:8px">Tanya admin</button><ul><li>Harga sudah termasuk pajak</li><li>Konfirmasi cepat lewat WhatsApp</li><li>${i.k==='kos'?'Bisa survei kamar dulu':i.k==='showroom'?'Bisa tukar tambah':'Bisa ubah jadwal maks. H-1'}</li></ul></aside>
+ </div>
+ <div class="mbar"><div><small>${i.o?'Hemat '+rk(i.o-i.p):'Mulai dari'}</small><b>${rp(i.p)}<small>${unit(i)}</small></b></div><button class="btn" id="mGo">${cta}</button></div>`;
+ show('vDetail');
+ $('dBack').onclick=()=>{show(from);if(from==='vList')drawList(false)};
+ $('dGo').onclick=$('mGo').onclick=()=>startBook(i);
+ $('dAsk').onclick=()=>sheetMsg('Tanya admin',`Tamu bisa langsung chat admin tentang <b>${esc(i.n)}</b>. Nomor contoh: +62 812-3456-7890.<a class="wa" href="https://wa.me/${WA}?text=${encodeURIComponent('Halo admin SEWU, saya mau tanya tentang '+i.n)}" target="_blank" rel="noopener">Chat WhatsApp</a>`);
+}
+
+/* ---------- sheet ---------- */
+const ov=$('ov'),sh=$('sheet');
+function openSheet(title,body){sh.innerHTML=`<div class="sh"><h3>${title}</h3><button class="x" aria-label="Tutup">×</button></div>${body}`;ov.classList.add('on');document.body.style.overflow='hidden';sh.scrollTop=0}
+function closeS(){ov.classList.remove('on');document.body.style.overflow=''}
+ov.onclick=e=>{if(e.target===ov||e.target.closest('.x'))closeS()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeS()});
+function sheetMsg(t,m){openSheet(t,`<div class="sbody"><p style="margin:0;color:#3e4440">${m}</p></div>`)}
+
+/* ---------- booking (3 steps) ---------- */
+let B={};
+const stepper=(id,v,min,lab)=>`<label>${lab}<div class="stepper"><button type="button" data-s="${id}" data-d="-1" aria-label="Kurangi">−</button><output id="${id}">${v}</output><button type="button" data-s="${id}" data-d="1" aria-label="Tambah">+</button></div></label>`;
+const seg=(key,opts)=>`<div class="seg" data-seg="${key}">${opts.map(o=>`<button type="button" data-v="${o[0]}" class="${B[key]==o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+function step1(i){
+ const k=i.k;
+ if(k==='wisata'){Object.assign(B,{tgl:addD(1),dw:2,ak:0});return `<div class="ff"><label class="full">Tanggal datang<input type="date" id="b_tgl" value="${B.tgl}" min="${addD(0)}"></label>${stepper('dw',2,1,'Dewasa')}${stepper('ak',0,0,'Anak (½ harga)')}</div>`}
+ if(k==='cottage'){Object.assign(B,{in:addD(7),out:addD(9),tm:2,eb:'0'});return `<div class="ff"><label>Check-in<input type="date" id="b_in" value="${B.in}" min="${addD(0)}"></label><label>Check-out<input type="date" id="b_out" value="${B.out}" min="${addD(1)}"></label>${stepper('tm',2,1,'Jumlah tamu')}<label>Extra bed${seg('eb',[['0','Tidak'],['1','Ya']])}</label></div>`}
+ if(k==='kos'){Object.assign(B,{mulai:addD(14),bln:'3',sv:'0'});return `<div class="ff"><label class="full">Mulai ngekos<input type="date" id="b_mulai" value="${B.mulai}" min="${addD(0)}"></label><label class="full">Sewa berapa lama?${seg('bln',[['1','1 bln'],['3','3 bln'],['6','6 bln'],['12','1 thn']])}</label><label class="full">Mau survei kamar dulu?${seg('sv',[['0','Tidak, langsung sewa'],['1','Ya, survei dulu']])}</label></div>`}
+ if(k==='travel'){Object.assign(B,{tgl:addD(2),ks:1,jam:'06.00'});return `<div class="ff"><label>Tanggal berangkat<input type="date" id="b_tgl" value="${B.tgl}" min="${addD(0)}"></label>${stepper('ks',1,1,'Jumlah kursi')}<label class="full">Jam berangkat${seg('jam',[['06.00','06.00'],['09.00','09.00'],['13.00','13.00'],['17.00','17.00']])}</label></div>`}
+ if(k==='rental'){Object.assign(B,{mulai:addD(3),hr:2,sp:'0'});return `<div class="ff"><label>Tanggal ambil<input type="date" id="b_mulai" value="${B.mulai}" min="${addD(0)}"></label>${stepper('hr',2,1,'Lama sewa (hari)')}<label class="full">Pakai sopir?${seg('sp',[['0','Lepas kunci'],['1','Dengan sopir +Rp150rb/hari']])}</label></div>`}
+ Object.assign(B,{dp:'30',tn:'36'});return `<div class="ff"><label class="full">Uang muka (DP)${seg('dp',[['20','20%'],['30','30%'],['40','40%'],['50','50%']])}</label><label class="full">Lama cicilan${seg('tn',[['12','1 th'],['24','2 th'],['36','3 th'],['48','4 th'],['60','5 th']])}</label></div>`;
+}
+function calc(i){
+ const k=i.k,R=[];let t=0,info='',lab='Total bayar',ex=null;
+ if(k==='wisata'){R.push([`${B.dw} dewasa × ${rp(i.p)}`,B.dw*i.p]);if(B.ak)R.push([`${B.ak} anak × ${rp(i.p/2)}`,B.ak*i.p/2]);t=B.dw*i.p+B.ak*i.p/2;info=`${fD(B.tgl)} · ${B.dw} dewasa${B.ak?', '+B.ak+' anak':''}`}
+ else if(k==='cottage'){const n=Math.max(1,Math.round((pd(B.out)-pd(B.in))/864e5)||1);R.push([`${n} malam × ${rp(i.p)}`,n*i.p]);if(B.eb==='1')R.push([`Extra bed ${n} malam`,n*100000]);t=n*i.p+(B.eb==='1'?n*100000:0);info=`${fD(B.in)} – ${fD(B.out)} · ${n} malam · ${B.tm} tamu`}
+ else if(k==='kos'){const b=+B.bln,d={1:0,3:.05,6:.1,12:.15}[b];R.push([`${b} bulan × ${rp(i.p)}`,b*i.p]);if(d)R.push([`Diskon sewa ${b} bulan (${d*100}%)`,-b*i.p*d]);t=b*i.p*(1-d);info=`Mulai ${fD(B.mulai)} · ${b} bulan${B.sv==='1'?' · minta survei dulu':''}`}
+ else if(k==='travel'){R.push([`${B.ks} kursi × ${rp(i.p)}`,B.ks*i.p]);t=B.ks*i.p;info=`${fD(B.tgl)} jam ${B.jam} · ${B.ks} kursi`}
+ else if(k==='rental'){R.push([`${B.hr} hari × ${rp(i.p)}`,B.hr*i.p]);if(B.sp==='1')R.push([`Sopir ${B.hr} hari`,B.hr*150000]);t=B.hr*i.p+(B.sp==='1'?B.hr*150000:0);info=`Ambil ${fD(B.mulai)} · ${B.hr} hari · ${B.sp==='1'?'dengan sopir':'lepas kunci'}`}
+ else{const dp=i.p*B.dp/100,pk=i.p-dp,tn=+B.tn,bg=pk*.065*tn/12,cc=(pk+bg)/tn;R.push([`DP ${B.dp}%`,dp],['Sisa yang dicicil',pk]);t=dp;lab='Bayar DP';ex=['Cicilan ± per bulan',cc];info=`DP ${B.dp}% (${rp(dp)}) · ${tn} bulan · cicilan ±${rp(cc)}/bln`}
+ return{R,t,info,lab,ex};
+}
+function sumHtml(c){return `<div class="sum">${c.R.map(r=>`<div><span>${r[0]}</span><span>${rp(r[1])}</span></div>`).join('')}${c.ex?`<div class="tot"><span>${c.ex[0]}</span><span>${rp(c.ex[1])}</span></div><div><span>${c.lab}</span><b>${rp(c.t)}</b></div>`:`<div class="tot"><span>${c.lab}</span><span>${rp(c.t)}</span></div>`}${D.k==='showroom'?'<div style="font-size:12.5px;color:var(--mut)">Estimasi bunga flat 6,5%/tahun. Angka final dari leasing.</div>':''}</div>`}
+const STEPS=['Pilih jadwal','Data pemesan','Cek & konfirmasi'];
+function frame(n,body){return `<div class="sbody"><div class="prog">${STEPS.map((_,j)=>`<i class="${j<=n?'on':''}"></i>`).join('')}</div><div class="pane"><div class="slbl">Langkah ${n+1} dari 3</div><div class="stitle">${STEPS[n]}</div>${body}</div></div>`}
+function startBook(i){B={nm:'',hp:''};D=i;openSheet(esc(i.n),frame(0,step1(i)+`<div id="s1sum"></div><div class="nav2"><button class="btn" id="n1">Lanjut</button></div>`));bind1()}
+function bind1(){
+ const r=()=>{['tgl','in','out','mulai'].forEach(k=>{const e=$('b_'+k);if(e)B[k]=e.value});$('s1sum').innerHTML=sumHtml(calc(D))};
+ sh.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;B[g.dataset.seg]=b.dataset.v;[...g.children].forEach(x=>x.classList.toggle('on',x===b));r()});
+ sh.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s,min=k==='ak'?0:1;B[k]=Math.max(min,Math.min(20,B[k]+ +b.dataset.d));$(k).textContent=B[k];r()});
+ sh.querySelectorAll('input[type=date]').forEach(x=>x.onchange=r);r();
+ $('n1').onclick=step2;
+}
+function step2(){
+ sh.innerHTML=sh.innerHTML.split('<div class="sbody">')[0]+frame(1,`<div class="ff"><label class="full">Nama lengkap<input id="b_nm" autocomplete="name" value="${esc(B.nm)}" placeholder="Sesuai KTP"></label><label class="full">Nomor WhatsApp<input id="b_hp" type="tel" inputmode="tel" autocomplete="tel" value="${esc(B.hp)}" placeholder="08xxxxxxxxxx"></label></div><div class="err" id="er"></div><div class="nav2"><button class="btn line" id="p2">Kembali</button><button class="btn" id="n2">Lanjut</button></div>`);
+ $('p2').onclick=()=>{const keep={...B};sh.innerHTML=sh.innerHTML.split('<div class="sbody">')[0]+frame(0,step1(D)+`<div id="s1sum"></div><div class="nav2"><button class="btn" id="n1">Lanjut</button></div>`);Object.assign(B,keep);restore1();bind1()};
+ $('n2').onclick=()=>{B.nm=$('b_nm').value.trim();B.hp=$('b_hp').value.trim();if(B.nm.length<2)return $('er').textContent='Nama belum diisi.';if(!/^0?8\d{7,12}$|^\+?62\d{8,13}$/.test(B.hp.replace(/[\s-]/g,'')))return $('er').textContent='Nomor WhatsApp belum benar, contoh 081234567890.';step3()};
+}
+function restore1(){['tgl','in','out','mulai'].forEach(k=>{const e=$('b_'+k);if(e&&B[k])e.value=B[k]});['dw','ak','tm','ks','hr'].forEach(k=>{const e=$(k);if(e)e.textContent=B[k]});sh.querySelectorAll('.seg').forEach(g=>[...g.children].forEach(x=>x.classList.toggle('on',x.dataset.v==B[g.dataset.seg])))}
+function step3(){
+ const c=calc(D);
+ sh.innerHTML=sh.innerHTML.split('<div class="sbody">')[0]+frame(2,`<div style="display:flex;gap:12px;align-items:center"><div style="width:84px;border-radius:12px;overflow:hidden;flex:none">${art(D)}</div><div><b>${esc(D.n)}</b><div style="color:var(--mut);font-size:14px">${esc(c.info)}</div></div></div><div class="sum"><div><span>Nama</span><span>${esc(B.nm)}</span></div><div><span>WhatsApp</span><span>${esc(B.hp)}</span></div></div>${sumHtml(c)}<div class="nav2"><button class="btn line" id="p3">Kembali</button><button class="btn" id="n3">${D.k==='showroom'?'Kirim pengajuan':'Pesan sekarang'}</button></div>`);
+ $('p3').onclick=step2;$('n3').onclick=()=>done(c);
+}
+function qr(seed){let s=seed,r=()=>(s=(s*9301+49297)%233280)/233280,o='<svg viewBox="0 0 25 25" shape-rendering="crispEdges"><rect width="25" height="25" fill="#fff"/>';const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#1c1f1d"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1c1f1d"/>`;for(let y=0;y<25;y++)for(let x=0;x<25;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()>.52)o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1c1f1d"/>`}return o+f(0,0)+f(18,0)+f(0,18)+'</svg>'}
+function done(c){
+ const code='SW-'+D.k.slice(0,2).toUpperCase()+Math.floor(10000+Math.random()*89999);
+ const msg=`Halo admin SEWU, saya sudah pesan:\n\n*${D.n}*\n${c.info}\n${c.lab}: ${rp(c.t)}\nKode booking: ${code}\nNama: ${B.nm}\nWA: ${B.hp}`;
+ sh.innerHTML=sh.innerHTML.split('<div class="sbody">')[0]+`<div class="sbody done pane"><svg class="chk" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#13a061" stroke-width="5"/><path d="M25 41l10 10 20-21" fill="none" stroke="#13a061" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="stitle" style="margin:0">${D.k==='showroom'?'Pengajuan terkirim!':'Pesanan berhasil dibuat!'}</div><p style="color:var(--mut);margin:4px 0 0">Tinggal satu langkah: konfirmasi ke admin lewat WhatsApp.</p><div class="tkt">${qr(parseInt(code.slice(5)))}<div><small>Kode booking</small><div class="code">${code}</div><small>${esc(D.n)}</small><small>${esc(c.info)}</small><b>${rp(c.t)}</b></div></div><a class="wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Konfirmasi via WhatsApp</a><p style="font-size:12.5px;color:var(--mut)">Nomor admin contoh: +62 812-3456-7890</p></div>`;
+}
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+function reveal(){document.querySelectorAll('.rv:not(.in)').forEach(x=>io.observe(x))}
+reveal();
+}
+</script>
+</body>
+</html>
